@@ -1,0 +1,177 @@
+/* ===== BASE ===== */
+
+body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background: #f9f9ff;
+    color: #222;
+    margin: 0;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* ===== TOP BAR ===== */
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 30px;
+    background: #ffffff;
+    box-shadow: 0 3px 12px rgba(0,0,0,.06);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.auth-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+/* ===== BUTTONS ===== */
+
+.btn,
+.button {
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    font-weight: 600;
+    transition: .25s ease;
+    background: #f3f3ff;
+}
+
+.btn.register {
+    background: #c6b7ff;
+}
+
+.btn.login {
+    background: #dff7f4;
+}
+
+.button {
+    background: #c6b7ff;
+}
+
+.logout {
+    background: #ffdede;
+}
+
+.btn:hover,
+.button:hover {
+    border: 2px solid #000;
+    transform: translateY(-2px);
+}
+
+/* ===== CONTENT ===== */
+
+.container {
+    padding: 40px 30px;
+}
+
+/* ===== CARDS ===== */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px,1fr));
+    gap: 22px;
+}
+
+.card {
+    background: white;
+    padding: 18px;
+    border-radius: 16px;
+    box-shadow: 0 6px 18px rgba(0,0,0,.08);
+    transition: .25s ease;
+    position: relative;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 24px rgba(0,0,0,.12);
+}
+
+/* ===== TEXT ===== */
+
+h1, h2, h3 {
+    margin-bottom: 12px;
+}
+
+strong {
+    font-size: 1.1em;
+}
+
+/* ===== PAYMENT ===== */
+
+.payment-box {
+    max-width: 380px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 8px 20px rgba(0,0,0,.08);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.payment-box input,
+.payment-box button {
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    font-size: 15px;
+}
+
+.payment-box button {
+    background: #7fe3d6;
+    font-weight: 600;
+}
+
+/* ===== POPUP ===== */
+
+.success-popup {
+    display: none;
+    position: fixed;
+    top: 25px;
+    right: 25px;
+    background: #7fe3d6;
+    color: #000;
+    padding: 16px 22px;
+    border-radius: 14px;
+    box-shadow: 0 8px 18px rgba(0,0,0,.15);
+    animation: popup 0.5s ease;
+}
+
+@keyframes popup {
+    from {
+        transform: translateY(-15px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* ===== MOBILE ===== */
+
+@media (max-width: 768px) {
+
+    .container {
+        padding: 20px;
+    }
+
+    .topbar {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+}
+/* ===== END ===== */
