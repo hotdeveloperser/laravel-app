@@ -1,12 +1,14 @@
-@extends('layout')
+@extends('layouts.app')
 
 @section('content')
+
 <h2>🛠 Центр підтримки</h2>
 
 <form method="POST" action="{{ route('support.store') }}">
     @csrf
 
     <label>Тип звернення</label><br>
+
     <select name="type">
         <option value="courier">🚴 Хочу стати курʼєром</option>
         <option value="restaurant">🏪 Хочу додати заклад</option>
@@ -19,5 +21,7 @@
     <textarea name="message" placeholder="Опишіть ситуацію" required></textarea><br><br>
 
     <button class="button">Відправити</button>
+
 </form>
+
 @endsection

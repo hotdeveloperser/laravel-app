@@ -8,45 +8,77 @@ use Illuminate\Http\Request;
 
 class AdminController extends Controller
 {
-    public function index()
+    /* ============================
+       📊 DASHBOARD
+    ============================ */
+    public function dashboard()
     {
+        // Статистика
+        $stats = [
+            'users' => User::count(),
+            'support_requests' => SupportRequest::where('status', 'pending')->count(),
+        ];
+
+        // Заявки підтримки
         $requests = SupportRequest::with('user')
             ->orderByDesc('created_at')
             ->get();
 
-        $users = User::all();
+        // Користувачі
+        $users = User::orderByDesc('created_at')->get();
 
-        return view('admin.index', compact('requests','users'));
+        // ВАЖЛИВО: файл називається index.blade.php
+        return view('admin.index', compact('stats', 'requests', 'users'));
     }
 
-    public function approve($id)
+    /* ============================
+       ✅ APPROVE SUPPORT REQUEST
+    ============================ */
+    public function approve(SupportRequest $request)
     {
-        $req = SupportRequest::findOrFail($id);
-        $req->status = 'approved';
-        $req->save();
-
-        // якщо заявка на курʼєра або заклад — міняємо роль
-        if($req->type === 'courier'){
-            $req->user->update(['role'=>'courier']);
+        if ($request->status !== 'pending') {
+            return back();
         }
 
-        if($req->type === 'restaurant'){
-            $req->user->update(['role'=>'owner']);
+        $request->update([
+            'status' => 'approved'
+        ]);
+
+        // Зміна ролі користувача
+        match ($request->type) {
+            'courier'    => $request->user->update(['role' => 'courier']),
+            'restaurant' => $request->user->update(['role' => 'restaurant']),
+            default      => null,
+        };
+
+        return back();
+    }
+
+    /* ============================
+       ❌ REJECT SUPPORT REQUEST
+    ============================ */
+    public function reject(SupportRequest $request)
+    {
+        if ($request->status === 'pending') {
+            $request->update([
+                'status' => 'rejected'
+            ]);
         }
 
         return back();
     }
 
-    public function reject($id)
+    /* ============================
+       👤 CHANGE USER ROLE
+    ============================ */
+    public function changeRole(Request $request, User $user)
     {
-        SupportRequest::where('id',$id)->update(['status'=>'rejected']);
-        return back();
-    }
+        $request->validate([
+            'role' => 'required|in:admin,restaurant,courier,client'
+        ]);
 
-    public function changeRole(Request $r,$id)
-    {
-        User::where('id',$id)->update([
-            'role'=>$r->role
+        $user->update([
+            'role' => $request->role
         ]);
 
         return back();

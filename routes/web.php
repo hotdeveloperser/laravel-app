@@ -10,69 +10,54 @@ use App\Http\Controllers\CourierController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\SupportController;
 use App\Http\Controllers\AdminController;
-
+use App\Http\Controllers\ClientController;
 
 /*
 |--------------------------------------------------------------------------
-| Головна
+| ГОЛОВНА (СПИСОК ЗАКЛАДІВ)
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', [RestaurantController::class, 'index']);
-Route::get('/restaurants/{id}', [RestaurantController::class, 'show']);
+Route::get('/', [RestaurantController::class, 'index'])->name('home');
+Route::get('/restaurants/{id}', [RestaurantController::class, 'show'])->name('restaurants.show');
+
 
 /*
 |--------------------------------------------------------------------------
-| Кошик
+| КОШИК
 |--------------------------------------------------------------------------
 */
 
 Route::prefix('cart')->group(function () {
 
-    Route::get('/{restaurant}', [CartController::class, 'show']);
+    Route::get('/{restaurant}', [CartController::class, 'show'])->name('cart.show');
 
-    Route::post('/add/{restaurant}/{product}', [CartController::class, 'add']);
-    Route::post('/remove/{restaurant}/{product}', [CartController::class, 'remove']);
+    Route::post('/add/{restaurant}/{product}', [CartController::class, 'add'])->name('cart.add');
+    Route::post('/remove/{restaurant}/{product}', [CartController::class, 'remove'])->name('cart.remove');
 
 });
 
+
 /*
 |--------------------------------------------------------------------------
-| Замовлення + оплата
+| ЗАМОВЛЕННЯ + ОПЛАТА
 |--------------------------------------------------------------------------
 */
 
 Route::prefix('order')->group(function () {
 
-    Route::get('/{restaurant}/checkout', [OrderController::class, 'checkout']);
-    Route::post('/{restaurant}/place', [OrderController::class, 'place']);
+    Route::get('/{restaurant}/checkout', [OrderController::class, 'checkout'])->name('order.checkout');
+    Route::post('/{restaurant}/place', [OrderController::class, 'place'])->name('order.place');
 
-    Route::get('/pay/{order}', [PaymentController::class, 'pay']);
-    Route::post('/pay/{order}', [PaymentController::class, 'process']);
-
-});
-
-/*
-|--------------------------------------------------------------------------
-| Курʼєрська частина
-|--------------------------------------------------------------------------
-*/
-
-Route::prefix('courier')->group(function () {
-
-    Route::get('/', [CourierController::class, 'index']);
-
-    Route::post('/accept/{order}', [CourierController::class, 'acceptOrder']);
-
-    Route::post('/complete/{order}', [CourierController::class, 'completeOrder']);
-
-    Route::post('/rating', [CourierController::class, 'updateRating']);
+    Route::get('/pay/{order}', [PaymentController::class, 'pay'])->name('payment.pay');
+    Route::post('/pay/{order}', [PaymentController::class, 'process'])->name('payment.process');
 
 });
 
+
 /*
 |--------------------------------------------------------------------------
-| Авторизація + ролі
+| АВТОРИЗАЦІЯ
 |--------------------------------------------------------------------------
 */
 
@@ -84,72 +69,129 @@ Route::post('/login', [AuthController::class,'login']);
 
 Route::post('/logout', [AuthController::class,'logout'])->name('logout');
 
+
 /*
-|-------------------------------------------------------------------------- 
-| Центр підтримки
-|-------------------------------------------------------------------------- 
+|--------------------------------------------------------------------------
+| ЦЕНТР ПІДТРИМКИ
+|--------------------------------------------------------------------------
 */
 
 Route::middleware('auth')->group(function () {
 
-    Route::get('/support', [SupportController::class, 'index'])
-        ->name('support');
-
-    Route::post('/support', [SupportController::class, 'store'])
-        ->name('support.store');
+    Route::get('/support', [SupportController::class, 'index'])->name('support');
+    Route::post('/support', [SupportController::class, 'store'])->name('support.store');
 
 });
+
 
 /*
-|-------------------------------------------------------------------------- 
-| Кабінети по ролях
-|-------------------------------------------------------------------------- 
+|--------------------------------------------------------------------------
+| КЛІЄНТ
+|--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth','role:client'])->group(function(){
-    Route::get('/profile', function(){
-        return view('client.profile');
-    });
+Route::middleware(['auth','role:client'])
+    ->prefix('client')
+    ->name('client.')
+    ->group(function(){
+
+        Route::get('/', [ClientController::class,'dashboard'])
+            ->name('dashboard');
+
+        Route::get('/profile', [ClientController::class,'profile'])
+            ->name('profile');
+
+        Route::post('/profile/update', [ClientController::class,'updateProfile'])
+            ->name('profile.update');
+
 });
+
+/* Зручні редіректи */
+Route::middleware(['auth','role:client'])->group(function () {
+
+    Route::get('/profile', function () {
+        return redirect()->route('client.profile');
+    });
+
+    Route::get('/dashboard', function () {
+        return redirect()->route('client.dashboard');
+    });
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| КУРʼЄР
+|--------------------------------------------------------------------------
+*/
 
 Route::middleware(['auth','role:courier'])
     ->prefix('courier')
+    ->name('courier.')
     ->group(function(){
 
         Route::get('/', [CourierController::class,'dashboard'])
-            ->name('courier.dashboard');
+            ->name('dashboard');
 
-        Route::post('/online', [CourierController::class,'setOnline']);
-        Route::post('/offline', [CourierController::class,'setOffline']);
+        Route::post('/online', [CourierController::class,'setOnline'])
+            ->name('online');
 
-        Route::post('/accept/{order}', [CourierController::class,'acceptOrder']);
-        Route::post('/complete/{order}', [CourierController::class,'completeOrder']);
-});
+        Route::post('/offline', [CourierController::class,'setOffline'])
+            ->name('offline');
 
-Route::middleware(['auth','role:restaurant'])->prefix('owner')->group(function(){
+        Route::post('/accept/{order}', [CourierController::class,'acceptOrder'])
+            ->name('accept');
 
-    Route::get('/', [RestaurantController::class,'dashboard'])->name('owner.dashboard');
-
-    Route::post('/open', [RestaurantController::class,'open']);
-    Route::post('/close', [RestaurantController::class,'close']);
-
-    Route::get('/products', [RestaurantController::class,'products']);
-    Route::post('/products/store', [RestaurantController::class,'storeProduct']);
-    Route::post('/products/delete/{id}', [RestaurantController::class,'deleteProduct']);
-
-    Route::get('/orders', [RestaurantController::class,'orders']);
-    Route::post('/orders/accept/{order}', [RestaurantController::class,'acceptOrder']);
+        Route::post('/complete/{order}', [CourierController::class,'completeOrder'])
+            ->name('complete');
 
 });
 
 
-Route::middleware(['auth','role:admin'])->group(function(){
+/*
+|--------------------------------------------------------------------------
+| ЗАКЛАД (OWNER)
+|--------------------------------------------------------------------------
+*/
 
-    Route::get('/admin', [AdminController::class,'index'])->name('admin');
+Route::middleware(['auth','role:restaurant'])
+    ->prefix('owner')
+    ->name('owner.')
+    ->group(function(){
 
-    Route::post('/admin/support/{id}/approve', [AdminController::class,'approve']);
-    Route::post('/admin/support/{id}/reject', [AdminController::class,'reject']);
+        Route::get('/', [RestaurantController::class,'dashboard'])
+            ->name('dashboard');
 
-    Route::post('/admin/user/{id}/role', [AdminController::class,'changeRole']);
+        Route::post('/open', [RestaurantController::class,'open'])->name('open');
+        Route::post('/close', [RestaurantController::class,'close'])->name('close');
+
+        Route::get('/products', [RestaurantController::class,'products'])->name('products');
+        Route::post('/products/store', [RestaurantController::class,'storeProduct'])->name('products.store');
+        Route::post('/products/delete/{id}', [RestaurantController::class,'deleteProduct'])->name('products.delete');
+
+        Route::get('/orders', [RestaurantController::class,'orders'])->name('orders');
+        Route::post('/orders/accept/{order}', [RestaurantController::class,'acceptOrder'])->name('orders.accept');
+
+});
+
+
+/*
+|--------------------------------------------------------------------------
+| АДМІН
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth','role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function(){
+
+        Route::get('/', [AdminController::class,'dashboard'])->name('dashboard');
+
+        Route::post('/support/{id}/approve', [AdminController::class,'approve'])->name('support.approve');
+        Route::post('/support/{id}/reject', [AdminController::class,'reject'])->name('support.reject');
+
+        Route::post('/users/{id}/role', [AdminController::class,'changeRole'])->name('users.changeRole');
 
 });

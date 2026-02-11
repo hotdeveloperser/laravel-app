@@ -12,16 +12,19 @@
 
 <header class="topbar">
 
-    <strong>🚀 FastDrop</strong>
+    {{-- ЛОГО (тепер клікабельне) --}}
+    <a href="{{ route('home') }}" class="logo">
+        🚀 FastDrop
+    </a>
 
     <div class="auth-buttons">
 
         @auth
             <span>{{ auth()->user()->full_name ?? auth()->user()->email }}</span>
 
-            {{-- Кнопка профілю для клієнта --}}
+            {{-- Клієнт --}}
             @if(auth()->user()->role === 'client')
-                <a href="/profile" class="btn">👤 Профіль</a>
+                <a href="{{ route('client.profile') }}" class="btn">👤 Профіль</a>
             @endif
 
             {{-- Курʼєр --}}
@@ -30,7 +33,7 @@
             @endif
 
             {{-- Заклад --}}
-           @if(auth()->user()->role === 'restaurant')
+            @if(auth()->user()->role === 'restaurant')
                 <a href="/owner" class="btn">🏪 Кабінет</a>
             @endif
 
@@ -38,8 +41,6 @@
             @if(auth()->user()->role === 'admin')
                 <a href="/admin" class="btn">🛠 Адмін</a>
             @endif
-
-        
 
         @else
             <a href="/login" class="btn login">Вхід</a>
@@ -50,11 +51,8 @@
 
 </header>
 
-
-
-
 <div class="container">
-@yield('content')
+    @yield('content')
 </div>
 
 </body>

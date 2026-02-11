@@ -4,6 +4,18 @@
 
 <h2>🏪 Кабінет закладу</h2>
 
+@if(!$restaurant)
+
+<div class="card">
+    <p><b>У вас ще немає підключеного закладу</b></p>
+    <p>Відправте заявку через підтримку.</p>
+
+    <a class="button" href="/support">🛠 Подати заявку</a>
+</div>
+
+@else
+
+{{-- Статус закладу --}}
 @if($restaurant->is_open)
 <form method="POST" action="/owner/close">
 @csrf
@@ -12,7 +24,7 @@
 @else
 <form method="POST" action="/owner/open">
 @csrf
-<button class="button">🟢 Відкрити заклад</button>
+<button class="button success">🟢 Відкрити заклад</button>
 </form>
 @endif
 
@@ -31,6 +43,9 @@
 
 <h3>📋 Мої товари</h3>
 
+@if(isset($products) && $products->count())
+
+<div class="cards">
 @foreach($products as $product)
 <div class="card">
     <strong>{{ $product->name }}</strong>
@@ -38,10 +53,19 @@
 
     <form method="POST" action="/owner/products/delete/{{ $product->id }}">
         @csrf
-        <button class="button">❌ Видалити</button>
+        <button class="button warning">❌ Видалити</button>
     </form>
 </div>
 @endforeach
+</div>
+
+@else
+<div class="card">
+    Товарів ще немає
+</div>
+@endif
+
+@endif
 
 <hr>
 

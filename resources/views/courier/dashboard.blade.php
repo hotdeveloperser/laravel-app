@@ -4,7 +4,7 @@
 
 <h2>🚴 Кабінет курʼєра</h2>
 
-{{-- 🔴 КНОПКА ВИХОДУ --}}
+{{-- 🔴 ВИХІД --}}
 <form method="POST" action="{{ route('logout') }}" style="margin-bottom:20px;">
     @csrf
     <button class="button logout">
@@ -12,8 +12,9 @@
     </button>
 </form>
 
-{{-- 🟢 ОНЛАЙН / ОФЛАЙН --}}
-<form method="POST" action="/courier/{{ $courier->is_online ? 'offline' : 'online' }}">
+
+{{-- 🟢 СТАТУС ОНЛАЙН --}}
+<form method="POST" action="{{ $courier->is_online ? route('courier.offline') : route('courier.online') }}">
     @csrf
     <button class="button">
         {{ $courier->is_online ? '🔴 Вийти офлайн' : '🟢 Вийти онлайн' }}
@@ -22,27 +23,48 @@
 
 <hr>
 
-<h3>📦 Замовлення</h3>
 
-@foreach($orders as $order)
-    <div class="card">
-        <p><strong>Замовлення #{{ $order->id }}</strong></p>
-        <p>Статус: {{ $order->status }}</p>
+{{-- ========================= --}}
+{{-- 🆕 НОВІ ЗАМОВЛЕННЯ --}}
+{{-- ========================= --}}
+<h3>🆕 Нові замовлення</h3>
 
-        @if($order->status === 'paid')
-            <form method="POST" action="/courier/accept/{{ $order->id }}">
-                @csrf
-                <button class="button">Прийняти</button>
-            </form>
-        @endif
+@forelse($newOrders as $order)
+<div class="card">
+    <p><strong>Замовлення #{{ $order->id }}</strong></p>
+    <p>Сума: {{ $order->total_price }} грн</p>
+    <p>Статус: {{ $order->status }}</p>
 
-        @if($order->status === 'in_delivery')
-            <form method="POST" action="/courier/complete/{{ $order->id }}">
-                @csrf
-                <button class="button">Завершити</button>
-            </form>
-        @endif
-    </div>
-@endforeach
+    <form method="POST" action="{{ route('courier.accept', $order) }}">
+        @csrf
+        <button class="button success">📦 Прийняти</button>
+    </form>
+</div>
+@empty
+<p>Немає нових замовлень</p>
+@endforelse
+
+<hr>
+
+
+{{-- ========================= --}}
+{{-- 🚚 МОЇ ЗАМОВЛЕННЯ --}}
+{{-- ========================= --}}
+<h3>🚚 Мої доставки</h3>
+
+@forelse($myOrders as $order)
+<div class="card">
+    <p><strong>Замовлення #{{ $order->id }}</strong></p>
+    <p>Сума: {{ $order->total_price }} грн</p>
+    <p>Статус: {{ $order->status }}</p>
+
+    <form method="POST" action="{{ route('courier.complete', $order) }}">
+        @csrf
+        <button class="button danger">✅ Доставлено</button>
+    </form>
+</div>
+@empty
+<p>Немає активних доставок</p>
+@endforelse
 
 @endsection
