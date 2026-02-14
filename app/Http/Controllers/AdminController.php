@@ -13,23 +13,69 @@ class AdminController extends Controller
     ============================ */
     public function dashboard()
     {
-        // Статистика
         $stats = [
             'users' => User::count(),
             'support_requests' => SupportRequest::where('status', 'pending')->count(),
         ];
 
-        // Заявки підтримки
+        
         $requests = SupportRequest::with('user')
             ->orderByDesc('created_at')
+            ->take(5)
             ->get();
 
-        // Користувачі
-        $users = User::orderByDesc('created_at')->get();
+        
+        $users = User::orderByDesc('created_at')
+            ->take(5)
+            ->get();
 
-        // ВАЖЛИВО: файл називається index.blade.php
         return view('admin.index', compact('stats', 'requests', 'users'));
     }
+
+
+    /* ============================
+       📨 ВСІ ЗАЯВКИ
+    ============================ */
+    public function requests()
+    {
+        $requests = SupportRequest::with('user')
+            ->orderByDesc('created_at')
+            ->paginate(10);
+
+        return view('admin.requests', compact('requests'));
+    }
+
+
+    /* ============================
+       👥 ВСІ КОРИСТУВАЧІ
+       + Пошук
+       + Фільтр
+    ============================ */
+    public function users(Request $request)
+    {
+        $query = User::query();
+
+        
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('email', 'like', "%$search%")
+                  ->orWhere('full_name', 'like', "%$search%");
+            });
+        }
+
+        
+        if ($request->filled('role')) {
+            $query->where('role', $request->role);
+        }
+
+        
+        $users = $query->orderByDesc('created_at')->paginate(10);
+
+        return view('admin.users', compact('users'));
+    }
+
 
     /* ============================
        ✅ APPROVE SUPPORT REQUEST
@@ -44,7 +90,6 @@ class AdminController extends Controller
             'status' => 'approved'
         ]);
 
-        // Зміна ролі користувача
         match ($request->type) {
             'courier'    => $request->user->update(['role' => 'courier']),
             'restaurant' => $request->user->update(['role' => 'restaurant']),
@@ -53,6 +98,7 @@ class AdminController extends Controller
 
         return back();
     }
+
 
     /* ============================
        ❌ REJECT SUPPORT REQUEST
@@ -67,6 +113,7 @@ class AdminController extends Controller
 
         return back();
     }
+
 
     /* ============================
        👤 CHANGE USER ROLE

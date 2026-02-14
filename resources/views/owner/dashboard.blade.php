@@ -17,16 +17,18 @@
 
 {{-- Статус закладу --}}
 @if($restaurant->is_open)
-<form method="POST" action="/owner/close">
-@csrf
-<button class="button">🔴 Закрити заклад</button>
+<form method="POST" action="{{ route('owner.close') }}">
+    @csrf
+    <button class="button warning">🔴 Закрити заклад</button>
 </form>
+
 @else
-<form method="POST" action="/owner/open">
-@csrf
-<button class="button success">🟢 Відкрити заклад</button>
+<form method="POST" action="{{ route('owner.open') }}">
+    @csrf
+    <button class="button success">🟢 Відкрити заклад</button>
 </form>
 @endif
+
 
 <hr>
 

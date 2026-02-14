@@ -255,22 +255,32 @@ input {
 }
 
 /* ============================
-   📱 MOBILE
+   📱 PROFILE BUTTON FIX (MOBILE)
 ============================ */
 
 @media (max-width: 768px) {
 
-    .topbar {
-        flex-direction: column;
-        gap: 14px;
+    .panel-actions {
+        display: flex;
+        flex-direction: column;   /* кнопки одна під одною */
+        gap: 10px;
+    }
+
+    .panel-actions .button {
+        width: 100%;              /* на всю ширину */
+        text-align: center;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    h1, h2 {
+        font-size: 22px;
     }
 
     .container {
-        padding: 22px;
-    }
-
-    .cards {
-        grid-template-columns: 1fr;
+        padding: 16px;
     }
 }
 
@@ -374,4 +384,37 @@ input {
 .status.cancelled {
     background: var(--danger);
     color: #7f1d1d;
+}
+
+
+.search-box {
+    max-width: 600px;
+    margin: 20px auto;
+}
+
+.search-row {
+    display: flex;
+    gap: 10px;
+}
+
+.search-input {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+}
+
+.search-button {
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: none;
+    background: #dcd6f7;
+    cursor: pointer;
+    font-size: 16px;
+    transition: 0.2s;
+}
+
+.search-button:hover {
+    background: #c5bdf3;
 }

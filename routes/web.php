@@ -24,11 +24,11 @@ Route::get('/restaurants/{id}', [RestaurantController::class, 'show'])->name('re
 
 /*
 |--------------------------------------------------------------------------
-| КОШИК
+| КОШИК (тільки для авторизованих)
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('cart')->group(function () {
+Route::middleware('auth')->prefix('cart')->group(function () {
 
     Route::get('/{restaurant}', [CartController::class, 'show'])->name('cart.show');
 
@@ -40,11 +40,11 @@ Route::prefix('cart')->group(function () {
 
 /*
 |--------------------------------------------------------------------------
-| ЗАМОВЛЕННЯ + ОПЛАТА
+| ЗАМОВЛЕННЯ + ОПЛАТА (тільки для авторизованих)
 |--------------------------------------------------------------------------
 */
 
-Route::prefix('order')->group(function () {
+Route::middleware('auth')->prefix('order')->group(function () {
 
     Route::get('/{restaurant}/checkout', [OrderController::class, 'checkout'])->name('order.checkout');
     Route::post('/{restaurant}/place', [OrderController::class, 'place'])->name('order.place');
@@ -187,11 +187,21 @@ Route::middleware(['auth','role:admin'])
     ->name('admin.')
     ->group(function(){
 
-        Route::get('/', [AdminController::class,'dashboard'])->name('dashboard');
+        Route::get('/', [AdminController::class,'dashboard'])
+            ->name('dashboard');
 
-        Route::post('/support/{id}/approve', [AdminController::class,'approve'])->name('support.approve');
-        Route::post('/support/{id}/reject', [AdminController::class,'reject'])->name('support.reject');
+        Route::get('/requests', [AdminController::class,'requests'])
+            ->name('requests');
 
-        Route::post('/users/{id}/role', [AdminController::class,'changeRole'])->name('users.changeRole');
+        Route::get('/users', [AdminController::class,'users'])
+            ->name('users');
 
+        Route::post('/support/{request}/approve', [AdminController::class,'approve'])
+            ->name('support.approve');
+
+        Route::post('/support/{request}/reject', [AdminController::class,'reject'])
+            ->name('support.reject');
+
+        Route::post('/users/{user}/role', [AdminController::class,'changeRole'])
+            ->name('users.changeRole');
 });
