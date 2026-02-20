@@ -8,9 +8,19 @@ use Illuminate\Support\Facades\Auth;
 
 class SupportController extends Controller
 {
+    
     public function index()
     {
-        return view('support.index');
+        $requests = SupportRequest::where('user_id', Auth::id())
+            ->latest()
+            ->get();
+
+        return view('support.index', compact('requests'));
+    }
+
+    public function create()
+    {
+        return view('support.create');
     }
 
     public function store(Request $request)
@@ -29,6 +39,25 @@ class SupportController extends Controller
             'status' => 'open',
         ]);
 
-        return back()->with('success', 'Звернення відправлено ✅');
+        return redirect()->route('support.index')
+            ->with('success', 'Звернення відправлено ✅');
+    }
+
+    public function show($id)
+    {
+        $request = SupportRequest::where('user_id', Auth::id())
+            ->findOrFail($id);
+
+        return view('support.show', compact('request'));
+    }
+
+    public function destroy($id)
+    {
+        $request = SupportRequest::where('user_id', Auth::id())
+            ->findOrFail($id);
+
+        $request->delete();
+
+        return back()->with('success', 'Звернення видалено');
     }
 }

@@ -2,20 +2,57 @@
 
 @section('content')
 
-<h1>🔐 Вхід</h1>
+<div class="payment-box">
 
-@if(session('error'))
-<p class="error">{{ session('error') }}</p>
-@endif
+    <h1 style="text-align:center;">🔐 Вхід</h1>
 
-<form method="POST" action="/login">
-@csrf
+    {{-- Flash error --}}
+    @if(session('error'))
+        <div class="card" style="background:#ffe5e5;">
+            {{ session('error') }}
+        </div>
+    @endif
 
-<input name="email" placeholder="Email" required>
-<input type="password" name="password" placeholder="Пароль" required>
+    {{-- Validation errors --}}
+    @if($errors->any())
+        <div class="card" style="background:#ffe5e5;">
+            <ul style="margin:0; padding-left:15px;">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-<button class="button">Увійти</button>
+    <form method="POST" action="{{ route('login') }}">
+        @csrf
 
-</form>
+        <input 
+            type="email"
+            name="email"
+            placeholder="Email"
+            value="{{ old('email') }}"
+            required
+        >
+
+        <input 
+            type="password"
+            name="password"
+            placeholder="Пароль"
+            required
+        >
+
+        <label style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" name="remember">
+            Запамʼятати мене
+        </label>
+
+        <button class="button" style="width:100%;">
+            Увійти
+        </button>
+
+    </form>
+
+</div>
 
 @endsection

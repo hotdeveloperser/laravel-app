@@ -8,106 +8,107 @@ use App\Models\Address;
 use App\Models\Restaurant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('auth');
+    }
+
     /* ============================
        🛒 CHECKOUT
     ============================ */
     public function checkout($restaurantId)
     {
-        // 🔒 Тільки авторизовані
-        if (!Auth::check()) {
-            return redirect()->route('login');
-        }
-
         $restaurant = Restaurant::findOrFail($restaurantId);
 
-        // 🔴 Якщо заклад закритий
         if (!$restaurant->is_open) {
-            return redirect('/')
-                ->with('error', 'Заклад зараз закритий');
+            return back()->with('error', 'Заклад зараз закритий');
         }
 
-        $cart = session()->get('cart', []);
-        $items = $cart[$restaurantId] ?? [];
+        $items = $this->getCartItems($restaurantId);
 
         if (empty($items)) {
-            return redirect('/')
-                ->with('error', 'Кошик порожній');
+            return back()->with('error', 'Кошик порожній');
         }
 
-        return view('order.checkout', [
-            'items' => $items,
-            'restaurantId' => $restaurantId
-        ]);
+        return view('order.checkout', compact('items', 'restaurant'));
     }
-
 
     /* ============================
        📦 PLACE ORDER
     ============================ */
-    public function place(Request $r, $restaurantId)
+    public function place(Request $request, $restaurantId)
     {
-        // 🔒 Тільки авторизовані
-        if (!Auth::check()) {
-            return redirect()->route('login');
-        }
-
         $restaurant = Restaurant::findOrFail($restaurantId);
 
-        // 🔴 Якщо заклад закритий
         if (!$restaurant->is_open) {
-            return redirect('/')
-                ->with('error', 'Заклад зараз закритий');
+            return back()->with('error', 'Заклад зараз закритий');
         }
 
-        $cart = session()->get('cart', []);
-        $items = $cart[$restaurantId] ?? [];
+        $items = $this->getCartItems($restaurantId);
 
         if (empty($items)) {
-            return redirect('/')
-                ->with('error', 'Кошик порожній');
+            return back()->with('error', 'Кошик порожній');
         }
 
-        /* Розрахунок суми */
-        $total = 0;
-        foreach ($items as $i) {
-            $total += $i['price'] * $i['quantity'];
-        }
-
-        /* Адреса */
-        $address = Address::create([
-            'user_id' => Auth::id(), // 🔥 було 1
-            'country' => $r->country,
-            'city' => $r->city,
-            'street' => $r->street,
-            'house' => $r->house
+        // 🔒 Валідація адреси
+        $request->validate([
+            'country' => 'required|string|max:255',
+            'city'    => 'required|string|max:255',
+            'street'  => 'required|string|max:255',
+            'house'   => 'required|string|max:50',
         ]);
 
-        /* Замовлення */
-        $order = Order::create([
-            'client_id' => Auth::id(), // 🔥 було 1
-            'restaurant_id' => $restaurantId,
-            'status' => 'new',
-            'total_price' => $total,
-            'address_id' => $address->id
-        ]);
+        DB::transaction(function () use ($request, $restaurantId, $items, &$order) {
 
-        /* Товари */
-        foreach ($items as $pid => $i) {
-            OrderItem::create([
-                'order_id' => $order->id,
-                'product_id' => $pid,
-                'quantity' => $i['quantity'],
-                'price' => $i['price']
+            $total = collect($items)->sum(function ($item) {
+                return $item['price'] * $item['quantity'];
+            });
+
+            $address = Address::create([
+                'user_id' => Auth::id(),
+                'country' => $request->country,
+                'city'    => $request->city,
+                'street'  => $request->street,
+                'house'   => $request->house
             ]);
-        }
 
-        /* Очистити кошик */
+            $order = Order::create([
+                'client_id'     => Auth::id(),
+                'restaurant_id' => $restaurantId,
+                'status'        => 'new',
+                'total_price'   => $total,
+                'address_id'    => $address->id
+            ]);
+
+            foreach ($items as $productId => $item) {
+                OrderItem::create([
+                    'order_id'  => $order->id,
+                    'product_id'=> $productId,
+                    'quantity'  => $item['quantity'],
+                    'price'     => $item['price']
+                ]);
+            }
+        });
+
+        $this->clearCart($restaurantId);
+
+        return redirect()->route('order.pay', $order->id);
+    }
+
+    private function getCartItems($restaurantId)
+    {
+        $cart = session()->get('cart', []);
+        return $cart[$restaurantId] ?? [];
+    }
+
+    private function clearCart($restaurantId)
+    {
+        $cart = session()->get('cart', []);
         unset($cart[$restaurantId]);
         session()->put('cart', $cart);
-
-        return redirect('/order/pay/' . $order->id);
     }
 }

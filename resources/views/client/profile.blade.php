@@ -2,19 +2,21 @@
 
 @section('content')
 
-<h2>👤 Мій профіль</h2>
+<div class="container">
 
-{{-- повідомлення про успіх --}}
+<h2 style="margin-bottom:20px;">👤 Мій профіль</h2>
+
+{{-- SUCCESS --}}
 @if(session('success'))
-    <div class="alert success">
+    <div class="card" style="background:#e6ffed; margin-bottom:15px;">
         {{ session('success') }}
     </div>
 @endif
 
-{{-- помилки валідації --}}
+{{-- ERRORS --}}
 @if($errors->any())
-    <div class="alert error">
-        <ul>
+    <div class="card" style="background:#ffe5e5; margin-bottom:15px;">
+        <ul style="margin:0; padding-left:15px;">
             @foreach($errors->all() as $error)
                 <li>{{ $error }}</li>
             @endforeach
@@ -22,7 +24,10 @@
     </div>
 @endif
 
-<div class="card">
+<div class="card" style="margin-bottom:25px;">
+
+    <h3 style="margin-bottom:15px;">Основна інформація</h3>
+
     <form method="POST" action="{{ route('client.profile.update') }}">
         @csrf
 
@@ -38,15 +43,38 @@
                value="{{ old('email', auth()->user()->email ?? '') }}"
                required>
 
-        <br><br>
-
-        <button type="submit" class="button">💾 Зберегти</button>
+        <button type="submit" class="button" style="margin-top:15px;">
+            💾 Зберегти зміни
+        </button>
     </form>
+
 </div>
 
-<hr>
+<div class="card" style="margin-bottom:25px;">
 
-<div class="card">
+    <h3 style="margin-bottom:15px;">Зміна пароля</h3>
+
+    <form method="POST" action="{{ route('client.password.update') }}">
+        @csrf
+
+        <label>Новий пароль</label>
+        <input type="password"
+               name="password"
+               placeholder="Новий пароль">
+
+        <label>Підтвердження пароля</label>
+        <input type="password"
+               name="password_confirmation"
+               placeholder="Повторіть пароль">
+
+        <button type="submit" class="button" style="margin-top:15px;">
+            🔐 Оновити пароль
+        </button>
+    </form>
+
+</div>
+
+<div class="card" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:25px;">
     <a class="button" href="{{ route('client.dashboard') }}">
         📦 Мій кабінет
     </a>
@@ -56,11 +84,13 @@
     </a>
 </div>
 
-<br>
-
 <form method="POST" action="{{ route('logout') }}">
     @csrf
-    <button type="submit" class="button logout">🚪 Вийти</button>
+    <button type="submit" class="button logout">
+        🚪 Вийти
+    </button>
 </form>
+
+</div>
 
 @endsection

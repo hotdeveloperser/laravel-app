@@ -2,18 +2,13 @@
 
 @section('content')
 
-<div class="container">
+<h1>👥 Всі користувачі</h1>
 
-<h2>👥 Всі користувачі</h2>
-
-{{-- ===================== --}}
 {{-- 🔍 ПОШУК + ФІЛЬТР --}}
-{{-- ===================== --}}
-<div class="card" style="margin-bottom:20px;">
+<div class="card" style="margin-bottom:25px;">
     <form method="GET" action="{{ route('admin.users') }}" 
-          style="display:flex; gap:10px; flex-wrap:wrap;">
+          style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
 
-        {{-- Пошук --}}
         <input 
             type="text"
             name="search"
@@ -21,7 +16,6 @@
             value="{{ request('search') }}"
         >
 
-        {{-- Фільтр по ролі --}}
         <select name="role">
             <option value="">Всі ролі</option>
 
@@ -38,45 +32,66 @@
 </div>
 
 
-{{-- ===================== --}}
 {{-- 👥 СПИСОК КОРИСТУВАЧІВ --}}
-{{-- ===================== --}}
 @forelse($users as $user)
-<div class="card">
 
-    <strong>{{ $user->email }}</strong>
-    <p>Роль: <b>{{ $user->role }}</b></p>
+<div class="card admin-section">
 
-    <form method="POST" action="{{ route('admin.users.changeRole', $user->id) }}">
-        @csrf
+    {{-- HEADER --}}
+    <div class="admin-header">
+        <strong>{{ $user->email }}</strong>
 
-        <select name="role">
-            @foreach(['client','courier','restaurant','admin'] as $role)
-                <option value="{{ $role }}" 
-                    @selected($user->role == $role)>
-                    {{ $role }}
-                </option>
-            @endforeach
-        </select>
+        <span class="badge 
+            @if($user->role == 'admin') approved
+            @elseif($user->role == 'restaurant') open
+            @elseif($user->role == 'courier') warning
+            @else
+            @endif
+        ">
+            {{ ucfirst($user->role) }}
+        </span>
+    </div>
 
-        <button class="button">💾 Змінити</button>
-    </form>
+    {{-- ACTIONS --}}
+    @if(auth()->id() !== $user->id)
+
+        <form method="POST" 
+              action="{{ route('admin.users.changeRole', $user->id) }}" 
+              class="panel-actions">
+
+            @csrf
+
+            <select name="role">
+                @foreach(['client','courier','restaurant','admin'] as $role)
+                    <option value="{{ $role }}" 
+                        @selected($user->role == $role)>
+                        {{ ucfirst($role) }}
+                    </option>
+                @endforeach
+            </select>
+
+            <button class="button">💾 Змінити</button>
+
+        </form>
+
+    @else
+        <p><small>Ви не можете змінити свою роль</small></p>
+    @endif
 
 </div>
+
 @empty
+
 <div class="card">
     Користувачів не знайдено
 </div>
+
 @endforelse
 
 
-{{-- ===================== --}}
 {{-- 📄 ПАГІНАЦІЯ --}}
-{{-- ===================== --}}
-<div style="margin-top:20px;">
+<div style="margin-top:25px;">
     {{ $users->withQueryString()->links() }}
-</div>
-
 </div>
 
 @endsection

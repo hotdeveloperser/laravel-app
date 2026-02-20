@@ -2,119 +2,47 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Courier;
 use App\Models\Order;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
-class CourierController extends Controller
+class ClientController extends Controller
 {
-    // 🔐 перевірка ролі
-    private function checkCourier()
+    public function __construct()
     {
-        if (!auth()->check() || auth()->user()->role !== 'courier') {
-            abort(403);
-        }
+        $this->middleware('auth');
     }
 
-    // 📊 Головна панель курʼєра
     public function dashboard()
     {
-        $this->checkCourier();
-
-        // Отримуємо або створюємо курʼєра
-        $courier = Courier::firstOrCreate(
-            ['user_id' => auth()->id()],
-            ['is_online' => false, 'rating' => 5]
-        );
-
-        // 🆕 Нові замовлення (ще ніхто не взяв)
-        $newOrders = Order::with('address')
-            ->where('status', 'paid')
-            ->whereNull('courier_id')
+        $orders = Order::where('client_id', Auth::id())
             ->orderByDesc('created_at')
-            ->get();
+            ->paginate(10); // краще ніж get()
 
-        // 🚚 Мої замовлення
-        $myOrders = Order::with('address')
-            ->where('courier_id', $courier->id)
-            ->where('status', 'in_delivery')
-            ->orderByDesc('created_at')
-            ->get();
-
-        return view('courier.dashboard', compact(
-            'courier',
-            'newOrders',
-            'myOrders'
-        ));
+        return view('client.dashboard', compact('orders'));
     }
 
-    // 🟢 Онлайн
-    public function setOnline()
+    public function profile()
     {
-        $this->checkCourier();
+        $user = Auth::user();
 
-        Courier::where('user_id', auth()->id())
-            ->update(['is_online' => true]);
-
-        return back();
+        return view('client.profile', compact('user'));
     }
 
-    // 🔴 Офлайн
-    public function setOffline()
+    public function updateProfile(Request $request)
     {
-        $this->checkCourier();
+        $user = Auth::user();
 
-        Courier::where('user_id', auth()->id())
-            ->update(['is_online' => false]);
-
-        return back();
-    }
-
-    // 📦 Прийняти замовлення
-    public function acceptOrder(Order $order)
-    {
-        $this->checkCourier();
-
-        $courier = Courier::where('user_id', auth()->id())->first();
-
-        // ❗ тільки онлайн може брати
-        if (!$courier->is_online) {
-            return back()->with('error', 'Ви офлайн');
-        }
-
-        // ❗ якщо вже взяли або статус не той
-        if ($order->status !== 'paid' || $order->courier_id) {
-            return back();
-        }
-
-        $order->update([
-            'courier_id' => $courier->id,
-            'status' => 'in_delivery'
+        $request->validate([
+            'full_name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
         ]);
 
-        return back();
-    }
-
-    // ✅ Завершити доставку
-    public function completeOrder(Order $order)
-    {
-        $this->checkCourier();
-
-        $courier = Courier::where('user_id', auth()->id())->first();
-
-        // тільки свої замовлення
-        if ($order->courier_id !== $courier->id) {
-            abort(403);
-        }
-
-        if ($order->status !== 'in_delivery') {
-            return back();
-        }
-
-        $order->update([
-            'status' => 'done'
+        $user->update([
+            'full_name' => $request->full_name,
+            'email' => $request->email,
         ]);
 
-        return back();
+        return back()->with('success', 'Профіль успішно оновлено');
     }
 }

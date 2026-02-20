@@ -9,53 +9,43 @@ use App\Models\Order;
 
 class RestaurantController extends Controller
 {
-    /* ============================
-       🌍 ПУБЛІЧНА ЧАСТИНА
-    ============================ */
+    public function __construct()
+    {
+        // Публічні сторінки доступні всім
+        $this->middleware('auth')->except(['index','show']);
+    }
 
-    // Головна сторінка з пошуком і фільтрами
     public function index(Request $request)
     {
         $query = Restaurant::where('is_active', 1);
 
-        // 🔍 Пошук по назві
         if ($request->filled('search')) {
             $query->where('name', 'like', '%' . $request->search . '%');
         }
 
-        // 🎯 Фільтр по статусу (відкриті / закриті)
         if ($request->filled('status')) {
             $query->where('is_active', $request->status);
         }
 
-        // 📄 Пагінація
         $restaurants = $query->orderBy('name')->paginate(6);
 
         return view('home', compact('restaurants'));
     }
 
-
     public function show($id)
     {
-        $restaurant = Restaurant::findOrFail($id);
+        $restaurant = Restaurant::with(['products' => function($q){
+            $q->where('is_available', 1);
+        }])->findOrFail($id);
 
-        $products = Product::where('restaurant_id', $id)
-            ->where('is_available', 1)
-            ->get();
-
-        return view('restaurants.show', compact('restaurant', 'products'));
+        return view('restaurants.show', compact('restaurant'));
     }
 
 
-    /* ============================
-       🏪 КАБІНЕТ ЗАКЛАДУ
-    ============================ */
-
     public function dashboard()
     {
-        $restaurant = Restaurant::where('user_id', auth()->id())->first();
+        $restaurant = $this->ownerRestaurant(false);
 
-        // Якщо заклад ще не створений
         if (!$restaurant) {
             return view('owner.dashboard', [
                 'restaurant' => null,
@@ -64,51 +54,41 @@ class RestaurantController extends Controller
             ]);
         }
 
-        $products = Product::where('restaurant_id', $restaurant->id)->get();
-
-        return view('owner.dashboard', compact('restaurant', 'products'));
+        return view('owner.dashboard', [
+            'restaurant' => $restaurant,
+            'products' => $restaurant->products
+        ]);
     }
-
 
     public function open()
-{
-    $restaurant = Restaurant::where('user_id', auth()->id())->first();
+    {
+        $restaurant = $this->ownerRestaurant();
 
-    if ($restaurant) {
         $restaurant->update(['is_active' => 1]);
+
+        return back()->with('success','Заклад відкрито');
     }
 
-    return back();
-}
+    public function close()
+    {
+        $restaurant = $this->ownerRestaurant();
 
-public function close()
-{
-    $restaurant = Restaurant::where('user_id', auth()->id())->first();
-
-    if ($restaurant) {
         $restaurant->update(['is_active' => 0]);
+
+        return back()->with('success','Заклад закрито');
     }
 
-    return back();
-}
-
-
-
-    /* ============================
-       📋 ТОВАРИ
-    ============================ */
 
     public function products()
     {
-        $restaurant = Restaurant::where('user_id', auth()->id())->firstOrFail();
+        $restaurant = $this->ownerRestaurant();
 
-        $products = Product::where('restaurant_id', $restaurant->id)->get();
-
-        return view('owner.products', compact('products', 'restaurant'));
+        return view('owner.products', [
+            'restaurant' => $restaurant,
+            'products' => $restaurant->products
+        ]);
     }
 
-
-    /* ➕ Додати товар */
     public function storeProduct(Request $request)
     {
         $request->validate([
@@ -116,34 +96,33 @@ public function close()
             'price' => 'required|numeric|min:0'
         ]);
 
-        $restaurant = Restaurant::where('user_id', auth()->id())->firstOrFail();
+        $restaurant = $this->ownerRestaurant();
 
-        Product::create([
-            'restaurant_id' => $restaurant->id,
+        $restaurant->products()->create([
             'name' => $request->name,
             'price' => $request->price,
             'is_available' => 1
         ]);
 
-        return back()->with('success', 'Товар додано');
+        return back()->with('success','Товар додано');
     }
 
-
-    /* ❌ Видалити товар */
     public function deleteProduct($id)
     {
-        Product::destroy($id);
-        return back();
+        $restaurant = $this->ownerRestaurant();
+
+        $product = Product::where('id', $id)
+            ->where('restaurant_id', $restaurant->id)
+            ->firstOrFail();
+
+        $product->delete();
+
+        return back()->with('success','Товар видалено');
     }
-
-
-    /* ============================
-       📦 ЗАМОВЛЕННЯ
-    ============================ */
 
     public function orders()
     {
-        $restaurant = Restaurant::where('user_id', auth()->id())->firstOrFail();
+        $restaurant = $this->ownerRestaurant();
 
         $orders = Order::where('restaurant_id', $restaurant->id)
             ->orderByDesc('created_at')
@@ -152,14 +131,29 @@ public function close()
         return view('owner.orders', compact('orders'));
     }
 
-
-    /* ✅ Прийняти замовлення */
     public function acceptOrder(Order $order)
     {
+        $restaurant = $this->ownerRestaurant();
+
+        if ($order->restaurant_id !== $restaurant->id) {
+            abort(403);
+        }
+
         $order->update([
             'status' => 'cooking'
         ]);
 
-        return back();
+        return back()->with('success','Замовлення прийнято');
+    }
+
+       private function ownerRestaurant($fail = true)
+    {
+        $restaurant = Restaurant::where('user_id', auth()->id())->first();
+
+        if (!$restaurant && $fail) {
+            abort(404);
+        }
+
+        return $restaurant;
     }
 }

@@ -8,44 +8,41 @@ use Illuminate\Support\Facades\Auth;
 
 class ClientController extends Controller
 {
-    /* ============================
-       📊 Кабінет клієнта
-    ============================ */
-    public function dashboard()
+    public function __construct()
     {
-        // ВАЖЛИВО: client_id, а не user_id
+        $this->middleware('auth');
+    }
+
+        public function dashboard()
+    {
         $orders = Order::where('client_id', Auth::id())
             ->orderByDesc('created_at')
-            ->get();
+            ->paginate(10); // краще ніж get()
 
         return view('client.dashboard', compact('orders'));
     }
 
-    /* ============================
-       👤 Профіль
-    ============================ */
     public function profile()
     {
-        return view('client.profile');
+        $user = Auth::user();
+
+        return view('client.profile', compact('user'));
     }
 
-    /* ============================
-       💾 Оновлення профілю
-    ============================ */
     public function updateProfile(Request $request)
     {
+        $user = Auth::user();
+
         $request->validate([
             'full_name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
+            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
         ]);
-
-        $user = Auth::user();
 
         $user->update([
             'full_name' => $request->full_name,
             'email' => $request->email,
         ]);
 
-        return back()->with('success', 'Профіль оновлено');
+        return back()->with('success', 'Профіль успішно оновлено');
     }
 }
