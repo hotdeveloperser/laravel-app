@@ -29,24 +29,28 @@
     <h3 style="margin-bottom:15px;">Основна інформація</h3>
 
     <form method="POST" action="{{ route('client.profile.update') }}">
-        @csrf
+    @csrf
 
+    <div class="form-group">
         <label>Імʼя</label>
-        <input type="text"
-               name="full_name"
-               value="{{ old('full_name', auth()->user()->full_name ?? '') }}"
+        <input type="text" 
+               name="name" 
+               value="{{ old('name', $user->name) }}" 
                required>
+    </div>
 
+    <div class="form-group">
         <label>Email</label>
-        <input type="email"
-               name="email"
-               value="{{ old('email', auth()->user()->email ?? '') }}"
+        <input type="email" 
+               name="email" 
+               value="{{ old('email', $user->email) }}" 
                required>
+    </div>
 
-        <button type="submit" class="button" style="margin-top:15px;">
-            💾 Зберегти зміни
-        </button>
-    </form>
+    <button type="submit" class="button primary">
+        💾 Зберегти зміни
+    </button>
+</form>
 
 </div>
 

@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
-    
     public function show($restaurantId)
     {
         $cart = session()->get('cart', []);
@@ -50,6 +49,24 @@ class CartController extends Controller
         session()->put('cart', $cart);
 
         return back()->with('success', 'Товар додано в кошик');
+    }
+
+    
+    public function update(Request $request, $restaurantId, $productId)
+    {
+        $request->validate([
+            'quantity' => 'required|integer|min:1'
+        ]);
+
+        $cart = session()->get('cart', []);
+
+        if (isset($cart[$restaurantId][$productId])) {
+            $cart[$restaurantId][$productId]['quantity'] = $request->quantity;
+        }
+
+        session()->put('cart', $cart);
+
+        return back()->with('success', 'Кількість оновлено');
     }
 
     public function decrease($restaurantId, $productId)

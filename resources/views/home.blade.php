@@ -43,13 +43,13 @@
     <small>{{ $restaurant->city }}</small><br>
 
     <p>
-        Статус:
-        @if($restaurant->is_open)
-            <span class="status done">Відкрито</span>
-        @else
-            <span class="status paid">Закрито</span>
-        @endif
-    </p>
+    Статус:
+    @if($restaurant->is_active)
+        <span class="status done">Відкрито</span>
+    @else
+        <span class="status paid">Закрито</span>
+    @endif
+</p>
 
     <a class="button" href="/restaurants/{{ $restaurant->id }}">
         Відкрити меню

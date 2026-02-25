@@ -24,24 +24,24 @@ class SupportController extends Controller
     }
 
     public function store(Request $request)
-    {
-        $request->validate([
-            'type' => 'required|string',
-            'title' => 'required|string|max:255',
-            'message' => 'required|string',
-        ]);
+{
+    $request->validate([
+        'type' => 'required|string',
+        'title' => 'required|string|max:255',
+        'message' => 'required|string',
+    ]);
 
-        SupportRequest::create([
-            'user_id' => Auth::id(),
-            'type' => $request->type,
-            'title' => $request->title,
-            'message' => $request->message,
-            'status' => 'open',
-        ]);
+    SupportRequest::create([
+        'user_id' => Auth::id(),
+        'type' => $request->type,
+        'title' => $request->title,
+        'message' => $request->message,
+        'status' => 'open',
+    ]);
 
-        return redirect()->route('support.index')
+    return redirect()->route('support.index')
             ->with('success', 'Звернення відправлено ✅');
-    }
+}
 
     public function show($id)
     {

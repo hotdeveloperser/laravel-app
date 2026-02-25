@@ -20,27 +20,42 @@
     <div class="auth-buttons">
 
         @auth
-            <span>{{ auth()->user()->full_name ?? auth()->user()->email }}</span>
+    <div class="header-user">
 
-            {{-- Клієнт --}}
-            @if(auth()->user()->role === 'client')
-                <a href="{{ route('client.profile') }}" class="btn">👤 Профіль</a>
-            @endif
+        <div class="user-avatar">
+            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+        </div>
 
-            {{-- Курʼєр --}}
-            @if(auth()->user()->role === 'courier')
-                <a href="/courier" class="btn">🚴 Курʼєрка</a>
-            @endif
+        <div class="user-info">
+            <div class="user-name">
+                {{ auth()->user()->name }}
+            </div>
+            <div class="user-email">
+                {{ auth()->user()->email }}
+            </div>
+        </div>
 
-            {{-- Заклад --}}
-            @if(auth()->user()->role === 'restaurant')
-                <a href="/owner" class="btn">🏪 Кабінет</a>
-            @endif
+    </div>
 
-            {{-- Адмін --}}
-            @if(auth()->user()->role === 'admin')
-                <a href="/admin" class="btn">🛠 Адмін</a>
-            @endif
+    {{-- Клієнт --}}
+    @if(auth()->user()->role === 'client')
+        <a href="{{ route('client.profile') }}" class="btn">👤 Профіль</a>
+    @endif
+
+    {{-- Курʼєр --}}
+    @if(auth()->user()->role === 'courier')
+        <a href="/courier" class="btn">🚴 Курʼєрка</a>
+    @endif
+
+    {{-- Заклад --}}
+    @if(auth()->user()->role === 'restaurant')
+        <a href="/owner" class="btn">🏪 Кабінет</a>
+    @endif
+
+    {{-- Адмін --}}
+    @if(auth()->user()->role === 'admin')
+        <a href="/admin" class="btn">🛠 Адмін</a>
+    @endif
 
         @else
             <a href="/login" class="btn login">Вхід</a>

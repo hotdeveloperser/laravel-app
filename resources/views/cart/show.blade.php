@@ -4,28 +4,6 @@
 
 <h1>🛒 Кошик</h1>
 
-@php $total=0; @endphp
-
-@foreach($items as $item)
-<p>
-{{ $item['name'] }} — {{ $item['quantity'] }} шт — {{ $item['price']*$item['quantity'] }} грн
-</p>
-@php $total += $item['price']*$item['quantity']; @endphp
-@endforeach
-
-<h3>Разом: {{ $total }} грн</h3>
-
-<a class="button" href="/order/{{ $restaurantId }}/checkout">
-Оформити замовлення
-</a>
-
-@endsection
-@extends('layouts.app')
-
-@section('content')
-
-<h1>🛒 Кошик</h1>
-
 @if(empty($items))
 
     <div class="card">
@@ -51,7 +29,7 @@
     </div>
 
     {{-- Оновлення кількості --}}
-    <form method="POST" action="{{ route('cart.update', $id) }}" class="panel-actions">
+    <form method="POST" action="{{ route('cart.update', [$restaurantId, $id]) }}" class="panel-actions">
         @csrf
 
         <input type="number"
@@ -64,8 +42,9 @@
     </form>
 
     {{-- Видалення --}}
-    <form method="POST" action="{{ route('cart.remove', $id) }}">
+    <form method="POST" action="{{ route('cart.remove', [$restaurantId, $id]) }}">
         @csrf
+        @method('DELETE')
         <button class="button logout">❌ Видалити</button>
     </form>
 
@@ -77,10 +56,10 @@
     <h3>Разом: {{ $total }} грн</h3>
 
     <a class="button"
-       style="width:100%; display:block; text-align:center;"
-       href="/order/{{ $restaurantId }}/checkout">
-        💳 Оформити замовлення
-    </a>
+        style="width:100%; display:block; text-align:center;"
+        href="{{ route('order.checkout', $restaurantId) }}">
+            💳 Оформити замовлення
+</a>
 </div>
 
 @endif

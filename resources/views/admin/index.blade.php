@@ -28,6 +28,7 @@
 
     <div class="panel-actions">
 
+    <div class="actions-left">
         <a href="{{ route('admin.requests') }}" class="button">
             📨 Всі заявки
         </a>
@@ -35,7 +36,15 @@
         <a href="{{ route('admin.users') }}" class="button">
             👥 Всі користувачі
         </a>
+    </div>
 
+    <div class="actions-right">
+        <form action="{{ route('logout') }}" method="POST">
+            @csrf
+            <button type="submit" class="button logout">
+                🚪 Вийти
+            </button>
+        </form>
     </div>
 
 </div>

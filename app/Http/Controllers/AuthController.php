@@ -53,8 +53,6 @@ class AuthController extends Controller
 
             return match(auth()->user()->role) {
                 'admin' => redirect()->route('admin.dashboard'),
-                'restaurant' => redirect()->route('restaurant.dashboard'),
-                'courier' => redirect()->route('courier.dashboard'),
                 default => redirect()->route('home'),
             };
         }

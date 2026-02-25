@@ -19,26 +19,28 @@
 
     <h2 style="margin-bottom:20px;">📊 Кабінет клієнта</h2>
 
-    {{-- ===== СТАТИСТИКА ===== --}}
+    {{-- СТАТИСТИКА --}}
     <div class="cards" style="margin-bottom:20px;">
-
         <div class="stat-card">
             <small>Всього замовлень</small>
-            <strong>{{ $orders->count() }}</strong>
+            <strong>{{ $orders->total() }}</strong>
         </div>
 
         <div class="stat-card">
             <small>Загальні витрати</small>
             <strong>{{ $totalSpent }} грн</strong>
         </div>
-
     </div>
 
-    {{-- ===== КНОПКИ ===== --}}
+    {{-- КНОПКИ --}}
     <div class="card" style="margin-bottom:25px; display:flex; gap:10px; flex-wrap:wrap;">
-        <a class="button" href="{{ route('client.profile') }}">👤 Профіль</a>
-        <a class="button" href="{{ route('restaurants.index') }}">🍽 Ресторани</a>
-        <a class="button" href="{{ route('cart.show', session('current_restaurant')) }}">🛒 Мій кошик</a>
+         <a class="button" href="{{ route('restaurants.index') }}">🍽 Ресторани</a>
+
+        @if(session('current_restaurant'))
+            <a class="button" href="{{ route('cart.show', session('current_restaurant')) }}">
+                🛒 Мій кошик
+            </a>
+        @endif
     </div>
 
     <h3>Мої замовлення</h3>
@@ -69,12 +71,6 @@
 
             <p>Сума: <b>{{ $order->total_price }} грн</b></p>
             <p>Дата: {{ $order->created_at->format('d.m.Y H:i') }}</p>
-
-            <a href="{{ route('orders.show', $order->id) }}" 
-               class="button"
-               style="margin-top:10px; display:block; text-align:center;">
-                Деталі замовлення
-            </a>
 
         </div>
         @endforeach

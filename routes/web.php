@@ -22,6 +22,7 @@ use App\Http\Controllers\{
 
 Route::controller(RestaurantController::class)->group(function () {
     Route::get('/', 'index')->name('home');
+    Route::get('/restaurants', 'index')->name('restaurants.index');
     Route::get('/restaurants/{id}', 'show')->name('restaurants.show');
 });
 
@@ -57,6 +58,7 @@ Route::middleware('auth')
 
         Route::get('/{restaurant}', 'show')->name('show');
         Route::post('/add/{restaurant}/{product}', 'add')->name('add');
+        Route::post('/update/{restaurant}/{product}', 'update')->name('update');
         Route::delete('/remove/{restaurant}/{product}', 'remove')->name('remove');
 });
 
@@ -91,11 +93,16 @@ Route::middleware('auth')
 */
 
 Route::middleware('auth')
+    ->prefix('support')
+    ->name('support.')
     ->controller(SupportController::class)
     ->group(function () {
 
-        Route::get('/support', 'index')->name('support');
-        Route::post('/support', 'store')->name('support.store');
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{id}', 'show')->name('show');
+        Route::delete('/{id}', 'destroy')->name('destroy');
 });
 
 
@@ -105,7 +112,7 @@ Route::middleware('auth')
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth','role:client'])
+Route::middleware('auth')
     ->prefix('client')
     ->name('client.')
     ->controller(ClientController::class)
@@ -114,6 +121,7 @@ Route::middleware(['auth','role:client'])
         Route::get('/', 'dashboard')->name('dashboard');
         Route::get('/profile', 'profile')->name('profile');
         Route::post('/profile/update', 'updateProfile')->name('profile.update');
+        Route::post('/password/update', 'updatePassword')->name('password.update');
 });
 
 
@@ -123,7 +131,7 @@ Route::middleware(['auth','role:client'])
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth','role:courier'])
+Route::middleware('auth')
     ->prefix('courier')
     ->name('courier.')
     ->controller(CourierController::class)
@@ -145,11 +153,11 @@ Route::middleware(['auth','role:courier'])
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth','role:restaurant'])
+Route::middleware('auth')
     ->prefix('owner')
     ->name('owner.')
     ->controller(RestaurantController::class)
-    ->group(function(){
+    ->group(function () {
 
         Route::get('/', 'dashboard')->name('dashboard');
 
@@ -161,7 +169,10 @@ Route::middleware(['auth','role:restaurant'])
         Route::delete('/products/{id}', 'deleteProduct')->name('products.delete');
 
         Route::get('/orders', 'orders')->name('orders');
-        Route::post('/orders/{order}/accept', 'acceptOrder')->name('orders.accept');
+
+        Route::post('/orders/{order}/accept', 'accept')->name('orders.accept');
+        Route::post('/orders/{order}/ready', 'ready')->name('orders.ready');
+        Route::post('/orders/{order}/cancel', 'cancel')->name('orders.cancel');
 });
 
 
@@ -171,25 +182,20 @@ Route::middleware(['auth','role:restaurant'])
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth','role:admin'])
+Route::middleware('auth')
     ->prefix('admin')
     ->name('admin.')
-    ->controller(AdminController::class)
     ->group(function(){
 
-        Route::get('/', 'dashboard')->name('dashboard');
-        Route::get('/requests', 'requests')->name('requests');
+        Route::controller(AdminController::class)->group(function(){
+            Route::get('/', 'dashboard')->name('dashboard');
+            Route::get('/requests', 'requests')->name('requests');
+            Route::post('/support/{request}/approve', 'approve')->name('support.approve');
+            Route::post('/support/{request}/reject', 'reject')->name('support.reject');
+        });
 
-        Route::post('/support/{request}/approve', 'approve')->name('support.approve');
-        Route::post('/support/{request}/reject', 'reject')->name('support.reject');
-});
-
-Route::middleware(['auth','role:admin'])
-    ->prefix('admin')
-    ->name('admin.')
-    ->controller(UserController::class)
-    ->group(function(){
-
-        Route::get('/users', 'index')->name('users');
-        Route::post('/users/{user}/role', 'changeRole')->name('users.changeRole');
+        Route::controller(UserController::class)->group(function(){
+            Route::get('/users', 'index')->name('users');
+            Route::post('/users/{user}/role', 'changeRole')->name('users.changeRole');
+        });
 });

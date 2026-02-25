@@ -4,6 +4,13 @@
 
 <h2>🏪 Кабінет закладу</h2>
 
+{{-- Повідомлення --}}
+@if(session('success'))
+    <div class="card" style="background:#e6ffe6; margin-bottom:15px;">
+        {{ session('success') }}
+    </div>
+@endif
+
 @if(!$restaurant)
 
 <div class="card">
@@ -16,36 +23,47 @@
 @else
 
 {{-- Статус закладу --}}
-@if($restaurant->is_open)
-<form method="POST" action="{{ route('owner.close') }}">
-    @csrf
-    <button class="button warning">🔴 Закрити заклад</button>
-</form>
+<div class="owner-actions">
 
-@else
-<form method="POST" action="{{ route('owner.open') }}">
-    @csrf
-    <button class="button success">🟢 Відкрити заклад</button>
-</form>
-@endif
+    @if($restaurant->is_active)
+        <form method="POST" action="{{ route('owner.close') }}">
+            @csrf
+            <button class="button warning">
+                🔴 Закрити заклад
+            </button>
+        </form>
+    @else
+        <form method="POST" action="{{ route('owner.open') }}">
+            @csrf
+            <button class="button success">
+                🟢 Відкрити заклад
+            </button>
+        </form>
+    @endif
 
+    <a href="{{ route('owner.orders') }}" class="button info">
+        📦 Переглянути замовлення
+    </a>
 
+</div>
 <hr>
 
 <h3>➕ Додати товар</h3>
 
-<form method="POST" action="/owner/products/store">
-@csrf
-<input name="name" placeholder="Назва товару" required>
-<input name="price" type="number" step="0.01" placeholder="Ціна" required>
-<button class="button">Додати</button>
+<form method="POST" action="{{ route('owner.products.store') }}">
+    @csrf
+
+    <input type="text" name="name" placeholder="Назва товару" required>
+    <input type="number" name="price" step="0.01" placeholder="Ціна" required>
+
+    <button type="submit" class="button">Додати</button>
 </form>
 
 <hr>
 
 <h3>📋 Мої товари</h3>
 
-@if(isset($products) && $products->count())
+@if($products && $products->count())
 
 <div class="cards">
 @foreach($products as $product)
@@ -53,9 +71,12 @@
     <strong>{{ $product->name }}</strong>
     <p>{{ $product->price }} грн</p>
 
-    <form method="POST" action="/owner/products/delete/{{ $product->id }}">
+    <form method="POST" action="{{ route('owner.products.delete', $product->id) }}">
         @csrf
-        <button class="button warning">❌ Видалити</button>
+        @method('DELETE')
+        <button type="submit" class="button warning">
+            ❌ Видалити
+        </button>
     </form>
 </div>
 @endforeach
@@ -72,8 +93,10 @@
 <hr>
 
 <form method="POST" action="{{ route('logout') }}">
-@csrf
-<button class="button logout">🚪 Вийти з акаунта</button>
+    @csrf
+    <button type="submit" class="button logout">
+        🚪 Вийти з акаунта
+    </button>
 </form>
 
 @endsection

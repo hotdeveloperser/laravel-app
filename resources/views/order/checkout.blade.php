@@ -4,15 +4,16 @@
 
 <h1>📦 Оформлення</h1>
 
-<form method="POST" action="/order/{{ $restaurantId }}/place">
+<form method="POST" action="{{ route('order.place', $restaurant->id) }}">
 @csrf
 
-<input name="country" placeholder="Країна"><br><br>
-<input name="city" placeholder="Місто"><br><br>
-<input name="street" placeholder="Вулиця"><br><br>
-<input name="house" placeholder="Будинок"><br><br>
+<input name="country" placeholder="Країна" required><br><br>
+<input name="city" placeholder="Місто" required><br><br>
+<input name="street" placeholder="Вулиця" required><br><br>
+<input name="house" placeholder="Будинок" required><br><br>
 
 <button class="button">✅ Підтвердити</button>
+
 </form>
 
 @endsection

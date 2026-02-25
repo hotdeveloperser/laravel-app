@@ -11,13 +11,12 @@ class RestaurantController extends Controller
 {
     public function __construct()
     {
-        // Публічні сторінки доступні всім
         $this->middleware('auth')->except(['index','show']);
     }
 
     public function index(Request $request)
     {
-        $query = Restaurant::where('is_active', 1);
+        $query = Restaurant::query();
 
         if ($request->filled('search')) {
             $query->where('name', 'like', '%' . $request->search . '%');
@@ -34,13 +33,14 @@ class RestaurantController extends Controller
 
     public function show($id)
     {
-        $restaurant = Restaurant::with(['products' => function($q){
-            $q->where('is_available', 1);
-        }])->findOrFail($id);
+        $restaurant = Restaurant::findOrFail($id);
 
-        return view('restaurants.show', compact('restaurant'));
+        $products = Product::where('restaurant_id', $id)
+            ->where('is_available', 1)
+            ->get();
+
+        return view('restaurants.show', compact('restaurant', 'products'));
     }
-
 
     public function dashboard()
     {
@@ -63,7 +63,6 @@ class RestaurantController extends Controller
     public function open()
     {
         $restaurant = $this->ownerRestaurant();
-
         $restaurant->update(['is_active' => 1]);
 
         return back()->with('success','Заклад відкрито');
@@ -72,12 +71,10 @@ class RestaurantController extends Controller
     public function close()
     {
         $restaurant = $this->ownerRestaurant();
-
         $restaurant->update(['is_active' => 0]);
 
         return back()->with('success','Заклад закрито');
     }
-
 
     public function products()
     {
@@ -120,18 +117,22 @@ class RestaurantController extends Controller
         return back()->with('success','Товар видалено');
     }
 
+    // ====== ЗАМОВЛЕННЯ ======
+
     public function orders()
     {
         $restaurant = $this->ownerRestaurant();
 
         $orders = Order::where('restaurant_id', $restaurant->id)
+            ->with(['items.product', 'client', 'address'])
             ->orderByDesc('created_at')
             ->get();
 
         return view('owner.orders', compact('orders'));
     }
 
-    public function acceptOrder(Order $order)
+    // 🔹 Прийняти замовлення
+    public function accept(Order $order)
     {
         $restaurant = $this->ownerRestaurant();
 
@@ -143,10 +144,42 @@ class RestaurantController extends Controller
             'status' => 'cooking'
         ]);
 
-        return back()->with('success','Замовлення прийнято');
+        return back()->with('success', 'Замовлення прийнято');
     }
 
-       private function ownerRestaurant($fail = true)
+    // 🔹 Замовлення готове
+    public function ready(Order $order)
+    {
+        $restaurant = $this->ownerRestaurant();
+
+        if ($order->restaurant_id !== $restaurant->id) {
+            abort(403);
+        }
+
+        $order->update([
+            'status' => 'in_delivery'
+        ]);
+
+        return back()->with('success', 'Замовлення готове');
+    }
+
+    // 🔹 Скасувати
+    public function cancel(Order $order)
+    {
+        $restaurant = $this->ownerRestaurant();
+
+        if ($order->restaurant_id !== $restaurant->id) {
+            abort(403);
+        }
+
+        $order->update([
+            'status' => 'cancelled'
+        ]);
+
+        return back()->with('success', 'Замовлення скасовано');
+    }
+
+    private function ownerRestaurant($fail = true)
     {
         $restaurant = Restaurant::where('user_id', auth()->id())->first();
 

@@ -33,21 +33,21 @@
             <p>{{ $req->message }}</p>
 
             {{-- Actions --}}
-            @if($req->status == 'pending')
-                <div class="panel-actions" style="margin-top:15px;">
+            @if($req->status == 'open')
+    <div class="panel-actions" style="margin-top:15px;">
 
-                    <form method="POST" action="{{ route('admin.support.approve', $req->id) }}">
-                        @csrf
-                        <button class="button success">✅ Підтвердити</button>
-                    </form>
+        <form method="POST" action="{{ route('admin.support.approve', $req->id) }}">
+            @csrf
+            <button class="button success">✅ Підтвердити</button>
+        </form>
 
-                    <form method="POST" action="{{ route('admin.support.reject', $req->id) }}">
-                        @csrf
-                        <button class="button logout">❌ Відхилити</button>
-                    </form>
+        <form method="POST" action="{{ route('admin.support.reject', $req->id) }}">
+            @csrf
+            <button class="button logout">❌ Відхилити</button>
+        </form>
 
-                </div>
-            @endif
+    </div>
+@endif
 
         </div>
 

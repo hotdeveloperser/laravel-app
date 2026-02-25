@@ -312,3 +312,156 @@ select:focus {
         text-align: center;
     }
 }
+
+
+/* ============================
+   🧭 PANEL ACTIONS
+============================ */
+
+.panel-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
+
+/* ============================
+    ADMIN PANEL ACTIONS
+============================ */
+
+.panel-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+}
+
+.actions-left {
+    display: flex;
+    gap: 12px;
+}
+
+.actions-right {
+    display: flex;
+}
+
+.logout {
+    background: var(--danger);
+    color: white;
+    border: none;
+}
+
+.logout:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(0,0,0,.10);
+}
+
+
+/* ===== Замовлення закладу ===== */
+
+.order-card {
+    margin-bottom: 25px;
+    padding: 20px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    background: #fff;
+}
+
+.order-status {
+    padding: 5px 10px;
+    border-radius: 5px;
+    color: #fff;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.status-new { background: #ffc107; }
+.status-cooking { background: #17a2b8; }
+.status-ready { background: #28a745; }
+.status-done { background: #6c757d; }
+.status-cancelled { background: #dc3545; }
+
+.order-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+.order-table th,
+.order-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+}
+
+.order-table th {
+    background: #f8f9fa;
+}
+
+.btn {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.btn-primary { background: #007bff; color: white; }
+.btn-success { background: #28a745; color: white; }
+.btn-danger { background: #dc3545; color: white; }
+
+.owner-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.owner-actions form {
+    margin: 0;
+}
+
+.owner-actions .button {
+    min-width: 180px;
+}
+
+/* ===== HEADER USER BLOCK ===== */
+
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    padding: 6px 14px;
+    border-radius: 40px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.user-avatar {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #6C63FF, #8E85FF);
+    color: #fff;
+    font-weight: bold;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: #333;
+}
+
+.user-email {
+    font-size: 12px;
+    color: #888;
+}

@@ -24,7 +24,8 @@ class OrderController extends Controller
     {
         $restaurant = Restaurant::findOrFail($restaurantId);
 
-        if (!$restaurant->is_open) {
+        // ⚠️ ВАЖНО — используем is_active
+        if (!$restaurant->is_active) {
             return back()->with('error', 'Заклад зараз закритий');
         }
 
@@ -44,7 +45,7 @@ class OrderController extends Controller
     {
         $restaurant = Restaurant::findOrFail($restaurantId);
 
-        if (!$restaurant->is_open) {
+        if (!$restaurant->is_active) {
             return back()->with('error', 'Заклад зараз закритий');
         }
 
@@ -54,7 +55,6 @@ class OrderController extends Controller
             return back()->with('error', 'Кошик порожній');
         }
 
-        // 🔒 Валідація адреси
         $request->validate([
             'country' => 'required|string|max:255',
             'city'    => 'required|string|max:255',
@@ -86,17 +86,17 @@ class OrderController extends Controller
 
             foreach ($items as $productId => $item) {
                 OrderItem::create([
-                    'order_id'  => $order->id,
-                    'product_id'=> $productId,
-                    'quantity'  => $item['quantity'],
-                    'price'     => $item['price']
+                    'order_id'   => $order->id,
+                    'product_id' => $productId,
+                    'quantity'   => $item['quantity'],
+                    'price'      => $item['price']
                 ]);
             }
         });
 
         $this->clearCart($restaurantId);
 
-        return redirect()->route('order.pay', $order->id);
+        return redirect()->route('order.payment.pay', $order->id);
     }
 
     private function getCartItems($restaurantId)
